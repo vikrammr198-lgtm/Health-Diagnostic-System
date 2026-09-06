@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+    <div class="login-card">
+        <h2>Admin Login</h2>
+        <p class="login-subtitle">Sign in to manage patients, diagnosis, and billing.</p>
+
+        <form method="post">
+            <div class="form-row">
+                <label for="username">Username</label>
+                <input id="username" type="text" name="username" required>
+            </div>
+
+            <div class="form-row">
+                <label for="password">Password</label>
+                <input id="password" type="password" name="password" required>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn">Login</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

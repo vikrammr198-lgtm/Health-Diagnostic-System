@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Diagnosis{% endblock %}
+
+{% block content %}
+<h2>Diagnosis Entry</h2>
+<p>Select a patient, record symptoms and diagnosis details. A bill will be generated automatically via MySQL trigger.</p>
+
+<form method="post" class="form-card">
+    <div class="form-row">
+        <label for="patient_id">Patient <span class="required">*</span></label>
+        <select id="patient_id" name="patient_id" required>
+            <option value="">Select patient</option>
+            {% for p in patients %}
+                <option value="{{ p.Patient_ID }}">{{ p.Patient_ID }} - {{ p.Name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="form-row">
+        <label for="symptoms">Symptoms <span class="required">*</span></label>
+        <textarea id="symptoms" name="symptoms" rows="3" required></textarea>
+    </div>
+
+    <div class="form-row">
+        <label for="diagnosis_text">Diagnosis <span class="required">*</span></label>
+        <textarea id="diagnosis_text" name="diagnosis_text" rows="3" required></textarea>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit">Save Diagnosis</button>
+        <a href="{{ url_for('reports') }}" class="btn-secondary">View Reports</a>
+    </div>
+</form>
+{% endblock %}

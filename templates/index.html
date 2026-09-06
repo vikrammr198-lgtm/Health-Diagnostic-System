@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="hero hero-center">
+    <div class="hero-text">
+        <h2>Smart Health Diagnostic System</h2>
+        <p>
+            Manage patient records, diagnosis, and bills in one place.
+            Designed as a clean DBMS mini project with real-world workflows.
+        </p>
+
+        <div class="hero-badges">
+            <span class="badge">Patient Registry</span>
+            <span class="badge">Diagnosis History</span>
+            <span class="badge">Auto Billing</span>
+        </div>
+
+        <div class="hero-actions">
+            <a href="{{ url_for('add_patient') }}" class="btn hero-btn">Register New Patient</a>
+            <a href="{{ url_for('diagnosis') }}" class="btn-secondary hero-btn">Record Diagnosis</a>
+        </div>
+
+        <div class="hero-stats">
+            <div class="hero-stat-item">
+                <span class="hero-stat-label">Patients</span>
+                <span class="hero-stat-value">Live</span>
+            </div>
+            <div class="hero-stat-item">
+                <span class="hero-stat-label">Diagnosis</span>
+                <span class="hero-stat-value">Tracked</span>
+            </div>
+            <div class="hero-stat-item">
+                <span class="hero-stat-label">Bills</span>
+                <span class="hero-stat-value">Auto Generated</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-graphic">
+        <div class="hero-circle big"></div>
+        <div class="hero-circle small"></div>
+        <div class="hero-pulse-card">
+            <span class="pulse-label">Real-time Records</span>
+            <span class="pulse-dot"></span>
+        </div>
+    </div>
+</div>
+
+<div class="home-grid">
+    <div class="card">
+        <h3>Patients</h3>
+        <p>Register patients and maintain their demographic details for quick access during diagnosis.</p>
+        <a href="{{ url_for('patients') }}" class="btn-secondary">View Patients</a>
+    </div>
+    <div class="card">
+        <h3>Diagnosis</h3>
+        <p>Record symptoms, disease, and prescription. Bills are generated automatically using a MySQL trigger.</p>
+        <a href="{{ url_for('diagnosis') }}" class="btn-secondary">Go to Diagnosis</a>
+    </div>
+    <div class="card">
+        <h3>Bills & Reports</h3>
+        <p>See all bills, mark payments, and download bill PDFs for documentation and submission.</p>
+        <a href="{{ url_for('bills') }}" class="btn-secondary">View Bills</a>
+    </div>
+</div>
+{% endblock %}

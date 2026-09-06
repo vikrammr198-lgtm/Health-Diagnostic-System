@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Bills{% endblock %}
+
+{% block content %}
+<h2>Bills</h2>
+<p>All generated bills with payment status and actions.</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Bill ID</th>
+            <th>Patient</th>
+            <th>Diagnosis ID</th>
+            <th>Amount</th>
+            <th>Payment Status</th>
+            <th>Payment Mode</th>
+            <th>Payment Date</th>
+            <th>Created At</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for b in bills %}
+        <tr>
+            <td>{{ b.BillID }}</td>
+            <td>
+                {{ b.Name }}<br>
+                <small>{{ b.Age }} yrs • {{ b.Gender }}</small>
+            </td>
+            <td>{{ b.Diagnosis_ID }}</td>
+            <td>₹{{ '%.2f'|format(b.Amount) }}</td>
+            <td>{{ b.PaymentStatus }}</td>
+            <td>{{ b.PaymentMode or '-' }}</td>
+            <td>{{ b.PaymentDate or '-' }}</td>
+            <td>{{ b.CreatedAt }}</td>
+            <td>
+                {% if b.PaymentStatus != 'Paid' %}
+                <form method="post"
+                      action="{{ url_for('mark_paid', bill_id=b.BillID) }}"
+                      style="display:inline;">
+                    <select name="payment_mode" style="font-size:12px; padding:2px 4px;">
+                        <option value="Cash">Cash</option>
+                        <option value="Card">Card</option>
+                        <option value="UPI">UPI</option>
+                    </select>
+                    <button type="submit" class="btn" style="font-size:12px; padding:4px 8px;">
+                        Mark Paid
+                    </button>
+                </form>
+                {% else %}
+                <span style="font-size:12px; color:#155724;">Paid</span>
+                {% endif %}
+
+                <a href="{{ url_for('bill_pdf', bill_id=b.BillID) }}"
+                   class="btn-secondary"
+                   style="font-size:12px; padding:4px 8px; margin-top:4px; display:inline-block;">
+                    Download PDF
+                </a>
+            </td>
+        </tr>
+    {% else %}
+        <tr>
+            <td colspan="9" class="empty-row">No bills found.</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

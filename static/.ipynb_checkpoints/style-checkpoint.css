@@ -1,0 +1,349 @@
+/* Global box sizing */
+* {
+    box-sizing: border-box;
+}
+
+/* Base layout */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f5f7fb;
+    color: #222;
+}
+
+header {
+    background: #0052cc;
+    color: #fff;
+    padding: 12px 24px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+}
+
+.header-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 20px;
+}
+
+nav a {
+    color: #fff;
+    margin-left: 16px;
+    text-decoration: none;
+    font-weight: 500;
+    padding-bottom: 2px;
+}
+
+nav a.active {
+    border-bottom: 2px solid #fff;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+.main-container {
+    max-width: 1080px;
+    margin: 24px auto;
+    background: #fff;
+    padding: 24px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    border-radius: 6px;
+}
+
+h2 {
+    margin-top: 0;
+}
+
+footer {
+    text-align: center;
+    padding: 12px 0 18px 0;
+    color: #666;
+    font-size: 13px;
+}
+
+/* Grid & cards (generic) */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.card {
+    background: #f9fbff;
+    border-radius: 6px;
+    border: 1px solid #dfe3eb;
+    padding: 16px;
+}
+
+.card.wide {
+    grid-column: 1 / -1;
+}
+
+.card h3 {
+    margin-top: 0;
+}
+
+/* Buttons */
+.btn,
+button {
+    display: inline-block;
+    padding: 8px 16px;
+    background: #0052cc;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.btn:hover,
+button:hover {
+    background: #006be6;
+}
+
+.btn-secondary {
+    display: inline-block;
+    padding: 8px 16px;
+    background: #fff;
+    color: #0052cc;
+    border-radius: 4px;
+    text-decoration: none;
+    border: 1px solid #0052cc;
+    cursor: pointer;
+    font-size: 14px;
+    margin-left: 8px;
+}
+
+.btn-secondary:hover {
+    background: #f0f4ff;
+}
+
+/* Forms */
+.form-card {
+    max-width: 600px;
+}
+
+.form-row {
+    margin-bottom: 12px;
+}
+
+.form-row label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+.form-row input[type="text"],
+.form-row input[type="number"],
+.form-row select,
+.form-row textarea {
+    width: 100%;
+    padding: 8px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+}
+
+.form-actions {
+    margin-top: 12px;
+}
+
+.required {
+    color: #d93025;
+}
+
+/* Tables */
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 15px;
+    background: #fff;
+    font-size: 14px;
+}
+
+table th,
+table td {
+    border: 1px solid #dde1ea;
+    padding: 8px;
+    text-align: left;
+}
+
+table th {
+    background: #f1f3f7;
+    font-weight: 600;
+}
+
+.empty-row {
+    text-align: center;
+    color: #777;
+}
+
+/* Messages */
+.messages {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 16px 0;
+}
+
+.messages li {
+    margin-bottom: 8px;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.messages li.success {
+    background: #d4edda;
+    color: #155724;
+}
+
+.messages li.error {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+/* Toolbar */
+.toolbar {
+    margin-top: 8px;
+    margin-bottom: 8px;
+}
+
+/* ---------- Generic hero (if needed elsewhere) ---------- */
+.hero {
+    position: relative;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+/* ---------- Centered fancy hero for home ---------- */
+.hero.hero-center {
+    display: grid;
+    grid-template-columns: minmax(0, 2.2fr) minmax(220px, 1.3fr);
+    align-items: center;
+    gap: 24px;
+    padding: 40px 32px;
+    border-radius: 10px;
+    margin-bottom: 24px;
+    color: #fff;
+    background: radial-gradient(circle at top left, #4f9cff, #0052cc);
+    overflow: hidden;
+}
+
+.hero.hero-center .hero-text {
+    max-width: 520px;
+}
+
+.hero.hero-center h2 {
+    margin-top: 0;
+    font-size: 30px;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+}
+
+.hero.hero-center p {
+    margin: 0 0 18px 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #f0f5ff;
+}
+
+/* Badges under hero text */
+.hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.badge {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* Hero actions */
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.hero-btn {
+    margin: 0;
+}
+
+/* Graphic side of hero */
+.hero-graphic {
+    position: relative;
+    min-height: 160px;
+}
+
+.hero-circle {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.hero-circle.big {
+    width: 180px;
+    height: 180px;
+    top: 10px;
+    right: 0;
+}
+
+.hero-circle.small {
+    width: 90px;
+    height: 90px;
+    bottom: 10px;
+    left: 40px;
+}
+
+.hero-pulse-card {
+    position: absolute;
+    left: 20px;
+    top: 40px;
+    background: rgba(255, 255, 255, 0.9);
+    color: #0052cc;
+    padding: 8px 12px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    font-size: 12px;
+}
+
+.pulse-label {
+    font-weight: 600;
+}
+
+.pulse-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #1db954;
+    box-shadow: 0 0 0 5px rgba(29, 185, 84, 0.3);
+}
+
+/* Make hero stack on small screens */
+@media (max-width: 768px) {
+    .hero.hero-center {
+        grid-template-columns: 1fr;
+        padding: 28px 20px;
+    }
+
+    .hero-graphic {
+        order: -1;
+        min-height: 120px;
+    }
+}

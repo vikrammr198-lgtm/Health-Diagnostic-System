@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Patients{% endblock %}
+
+{% block content %}
+<h2>Patients</h2>
+<p>All patients currently registered in the system.</p>
+
+<div class="toolbar">
+    <a class="btn" href="{{ url_for('add_patient') }}">+ Add New Patient</a>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Patient ID</th>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Gender</th>
+            <th>Phone</th>
+            <th>Address</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for p in patients %}
+        <tr>
+            <td>{{ p.Patient_ID }}</td>
+            <td>{{ p.Name }}</td>
+            <td>{{ p.Age }}</td>
+            <td>{{ p.Gender }}</td>
+            <td>{{ p.Phone }}</td>
+            <td>{{ p.Address }}</td>
+        </tr>
+    {% else %}
+        <tr>
+            <td colspan="6" class="empty-row">No patients found. Click "Add New Patient" to create one.</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

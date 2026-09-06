@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="hero hero-center">
+    <div class="hero-text">
+        <h2>Your Health, Our Priority</h2>
+        <p>
+            A unified Health Diagnostic System for managing patients, diagnosis, and medical reports.
+        </p>
+        <div class="hero-badges">
+            <span class="badge">Patient Records</span>
+            <span class="badge">Smart Diagnosis</span>
+            <span class="badge">Medical Reports</span>
+        </div>
+        <div class="hero-actions">
+            <a href="{{ url_for('add_patient') }}" class="btn hero-btn">Register Patient</a>
+            <a href="{{ url_for('reports') }}" class="btn-secondary hero-btn">View Reports</a>
+        </div>
+    </div>
+    <div class="hero-graphic">
+        <div class="hero-circle big"></div>
+        <div class="hero-circle small"></div>
+        <div class="hero-pulse-card">
+            <span class="pulse-label">Real-time Records</span>
+            <span class="pulse-dot"></span>
+        </div>
+    </div>
+</div>
+{% endblock %}

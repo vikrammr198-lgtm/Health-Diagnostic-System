@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<h2>Medical Reports (MongoDB)</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Patient ID</th>
+            <th>Diagnosis ID</th>
+            <th>Disease</th>
+            <th>Symptoms</th>
+            <th>Prescription</th>
+            <th>Diagnosis Date</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for r in medical_reports %}
+        <tr>
+            <td>{{ r.patient_id }}</td>
+            <td>{{ r.diagnosis_id }}</td>
+            <td>{{ r.disease }}</td>
+            <td>{{ r.symptoms }}</td>
+            <td>{{ r.prescription }}</td>
+            <td>{{ r.diagnosis_date }}</td>
+        </tr>
+    {% else %}
+        <tr>
+            <td colspan="6">No medical reports found.</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

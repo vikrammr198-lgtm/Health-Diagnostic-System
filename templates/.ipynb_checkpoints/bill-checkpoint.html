@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Bills{% endblock %}
+
+{% block content %}
+<h2>Billing</h2>
+
+<div class="grid">
+    <div class="card wide">
+        <h3>All Bills</h3>
+
+        {% if bills %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Bill ID</th>
+                    <th>Patient</th>
+                    <th>Diagnosis ID</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Payment Mode</th>
+                    <th>Payment Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bills %}
+                <tr>
+                    <td>{{ b.BillID }}</td>
+                    <td>
+                        {{ b.PatientName }}<br>
+                        <small>{{ b.Age }} yrs • {{ b.Gender }}</small>
+                    </td>
+                    <td>{{ b.DiagnosisID }}</td>
+                    <td>₹{{ '%.2f'|format(b.Amount) }}</td>
+                    <td>
+                        {% if b.PaymentStatus == 'Paid' %}
+                            <span class="badge" style="background:#d4edda;color:#155724;border-color:#c3e6cb;">
+                                Paid
+                            </span>
+                        {% elif b.PaymentStatus == 'Pending' %}
+                            <span class="badge" style="background:#fff3cd;color:#856404;border-color:#ffeeba;">
+                                Pending
+                            </span>
+                        {% else %}
+                            <span class="badge">{{ b.PaymentStatus }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ b.PaymentMode or '-' }}</td>
+                    <td>
+                        {% if b.PaymentDate %}
+                            {{ b.PaymentDate }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>
+                        <!-- Mark as Paid (we'll implement route next) -->
+                        <form action="{{ url_for('mark_paid', bill_id=b.BillID) }}" method="post" style="display:inline;">
+                            <input type="hidden" name="payment_mode" value="Cash">
+                            <button type="submit" class="btn">Mark Paid</button>
+                        </form>
+
+                        <!-- Placeholder for PDF (we'll implement later) -->
+                        <a href="{{ url_for('bill_pdf', bill_id=b.BillID) }}" class="btn-secondary" style="margin-top:4px;display:inline-block;">
+                            Download PDF
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No bills found yet. Add a diagnosis to generate bills.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

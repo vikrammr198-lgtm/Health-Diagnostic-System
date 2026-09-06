@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Health Diagnostic System - {% block title %}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+    <div class="header-inner">
+        <h1>Health Diagnostic System</h1>
+       <nav>
+    <a href="{{ url_for('index') }}">Home</a>
+    <a href="{{ url_for('patients') }}">Patients</a>
+    <a href="{{ url_for('add_patient') }}">Add Patient</a>
+    <a href="{{ url_for('diagnosis') }}">Diagnosis</a>
+    <a href="{{ url_for('reports') }}">Reports</a>
+    <a href="{{ url_for('bills') }}">Bills</a>
+    {% if session.get('admin_logged_in') %}
+        <a href="{{ url_for('logout') }}">Logout</a>
+    {% else %}
+        <a href="{{ url_for('login') }}">Login</a>
+    {% endif %}
+</nav>
+    </div>
+</header>
+
+<main class="main-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <ul class="messages">
+        {% for category, message in messages %}
+        <li class="{{ category }}">{{ message }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer>
+    &copy; {{ 2026 }} Health Diagnostic System - DBMS Mini Project
+</footer>
+</body>
+</html>

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<h2>Reports</h2>
+<p>Combined view of medical reports from MongoDB and bills generated via MySQL trigger.</p>
+
+<div class="grid">
+    <div class="card wide">
+        <h3>Medical Reports (MongoDB)</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Patient ID</th>
+                    <th>Symptoms</th>
+                    <th>Diagnosis</th>
+                    <th>Diagnosis Date</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for r in medical_reports %}
+                <tr>
+                    <td>{{ r.patient_id }}</td>
+                    <td>{{ r.symptoms }}</td>
+                    <td>{{ r.diagnosis }}</td>
+                    <td>{{ r.diagnosis_date }}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4" class="empty-row">No medical reports available.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card wide">
+        <h3>Bills (MySQL)</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Bill ID</th>
+                    <th>Patient ID</th>
+                    <th>Patient Name</th>
+                    <th>Amount</th>
+                    <th>Payment Status</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for b in bills %}
+                <tr>
+                    <td>{{ b.Bill_ID }}</td>
+                    <td>{{ b.Patient_ID }}</td>
+                    <td>{{ b.Name }}</td>
+                    <td>{{ b.Amount }}</td>
+                    <td>{{ b.Payment_Status }}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5" class="empty-row">No bills found. Add a diagnosis to generate bills.</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
