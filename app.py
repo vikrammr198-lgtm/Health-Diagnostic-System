@@ -8,9 +8,17 @@ import pdfkit
 from database import get_mongo_db
 from bson.objectid import ObjectId
 from functools import wraps
+import os
+
 
 app = Flask(__name__)
-app.secret_key = 'your_secret_key_here'  # change to something random
+
+# Secret key
+app.secret_key = os.getenv(
+    "SECRET_KEY",
+    "your_secret_key_here"
+)
+
 
 # ---------- Auth helper ----------
 
@@ -18,81 +26,138 @@ def admin_required(view_func):
     @wraps(view_func)
     def wrapped_view(*args, **kwargs):
         if not session.get('admin_logged_in'):
-            flash('Please login as admin to access this page.', 'error')
+            flash(
+                'Please login as admin to access this page.',
+                'error'
+            )
             return redirect(url_for('login'))
+
         return view_func(*args, **kwargs)
+
     return wrapped_view
 
-# ---------- pdfkit configuration (update path if needed) ----------
 
-PDFKIT_CONFIG = pdfkit.configuration(
-    wkhtmltopdf=r"C:\Program Files\wkhtmltopdf\bin\wkhtmltopdf.exe"
-)
+# ---------- PDFKit configuration ----------
+
+if os.name == "nt":
+    PDFKIT_CONFIG = pdfkit.configuration(
+        wkhtmltopdf=r"C:\Program Files\wkhtmltopdf\bin\wkhtmltopdf.exe"
+    )
+else:
+    PDFKIT_CONFIG = pdfkit.configuration(
+        wkhtmltopdf="/usr/bin/wkhtmltopdf"
+    )
+
 
 # ---------- MySQL connection helper ----------
 
 def get_mysql_connection():
     return mysql.connector.connect(
-        host='localhost',
-        user='root',
-        password='Vikram@220057',   # TODO: change
-        database='health_system'
+        host=os.getenv("MYSQL_HOST", "localhost"),
+        port=int(os.getenv("MYSQL_PORT", "3306")),
+        user=os.getenv("MYSQL_USER", "root"),
+        password=os.getenv("MYSQL_PASSWORD", ""),
+        database=os.getenv("MYSQL_DATABASE", "health_system")
     )
+
 
 # ---------- Login ----------
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
+
     if request.method == 'POST':
+
         username = request.form.get('username')
         password = request.form.get('password')
 
-        # Simple hard-coded admin credentials
+        # Admin credentials
         if username == 'admin' and password == 'admin123':
+
             session['admin_logged_in'] = True
-            flash('Logged in as admin.', 'success')
+
+            flash(
+                'Logged in as admin.',
+                'success'
+            )
+
             return redirect(url_for('index'))
+
         else:
-            flash('Invalid username or password.', 'error')
+
+            flash(
+                'Invalid username or password.',
+                'error'
+            )
+
             return render_template('login.html')
 
     return render_template('login.html')
+
 
 # ---------- Home ----------
 
 @app.route('/')
 @admin_required
 def index():
+
     return render_template('index.html')
+
 
 # ---------- Logout ----------
 
 @app.route('/logout')
 def logout():
-    session.pop('admin_logged_in', None)
-    flash('Logged out.', 'success')
+
+    session.pop(
+        'admin_logged_in',
+        None
+    )
+
+    flash(
+        'Logged out.',
+        'success'
+    )
+
     return redirect(url_for('login'))
+
 
 # ---------- Patients ----------
 
 @app.route('/patients')
 @admin_required
 def patients():
+
     conn = get_mysql_connection()
     cursor = conn.cursor(dictionary=True)
 
-    cursor.execute("SELECT * FROM PATIENT ORDER BY Patient_ID ASC")
-    patients = cursor.fetchall()
+    try:
 
-    cursor.close()
-    conn.close()
-    return render_template('patients.html', patients=patients)
+        cursor.execute(
+            "SELECT * FROM patient ORDER BY Patient_ID ASC"
+        )
 
+        patients = cursor.fetchall()
+
+        return render_template(
+            'patients.html',
+            patients=patients
+        )
+
+    finally:
+
+        cursor.close()
+        conn.close()
+
+
+# ---------- Add Patient ----------
 
 @app.route('/add_patient', methods=['GET', 'POST'])
 @admin_required
 def add_patient():
+
     if request.method == 'POST':
+
         name = request.form.get('name')
         age = request.form.get('age')
         gender = request.form.get('gender')
@@ -102,225 +167,457 @@ def add_patient():
         conn = get_mysql_connection()
         cursor = conn.cursor()
 
-        insert_query = """
-            INSERT INTO PATIENT (Name, Age, Gender, Phone, Address)
-            VALUES (%s, %s, %s, %s, %s)
-        """
-        cursor.execute(insert_query, (name, age, gender, phone, address))
-        conn.commit()
+        try:
 
-        cursor.close()
-        conn.close()
+            insert_query = """
+                INSERT INTO patient
+                (Name, Age, Gender, Phone, Address)
+                VALUES (%s, %s, %s, %s, %s)
+            """
 
-        flash('Patient added successfully.', 'success')
-        return redirect(url_for('patients'))
+            cursor.execute(
+                insert_query,
+                (
+                    name,
+                    age,
+                    gender,
+                    phone,
+                    address
+                )
+            )
 
-    return render_template('add_patient.html')
+            conn.commit()
+
+            flash(
+                'Patient added successfully.',
+                'success'
+            )
+
+            return redirect(
+                url_for('patients')
+            )
+
+        except Exception as e:
+
+            conn.rollback()
+
+            print(
+                f"Add patient error: {e}"
+            )
+
+            flash(
+                'Failed to add patient.',
+                'error'
+            )
+
+            return redirect(
+                url_for('add_patient')
+            )
+
+        finally:
+
+            cursor.close()
+            conn.close()
+
+    return render_template(
+        'add_patient.html'
+    )
+
 
 # ---------- Diagnosis ----------
 
 @app.route('/diagnosis', methods=['GET', 'POST'])
 @admin_required
 def diagnosis():
+
     conn = get_mysql_connection()
     cursor = conn.cursor(dictionary=True)
 
-    # Patients for dropdown
-    cursor.execute("SELECT Patient_ID, Name FROM PATIENT ORDER BY Name")
-    patients = cursor.fetchall()
+    try:
 
-    if request.method == 'POST':
-        patient_id = request.form.get('patient_id')
-        symptoms = request.form.get('symptoms')
-        disease = request.form.get('disease')
-        prescription = request.form.get('prescription')
-        diagnosis_text = request.form.get('diagnosis_text')
+        # Patients for dropdown
+        cursor.execute(
+            "SELECT Patient_ID, Name "
+            "FROM patient "
+            "ORDER BY Name"
+        )
 
-        insert_query = """
-            INSERT INTO DIAGNOSIS (Patient_ID, Symptoms, Disease, Prescription, Diagnosis_Text, Diagnosis_Date)
-            VALUES (%s, %s, %s, %s, %s, %s)
-        """
-        cursor.execute(insert_query, (
-            patient_id,
-            symptoms,
-            disease,
-            prescription,
-            diagnosis_text,
-            datetime.now()
-        ))
-        conn.commit()
+        patients = cursor.fetchall()
 
-        # Get new Diagnosis_ID just inserted in MySQL
-        diagnosis_id = cursor.lastrowid
+        # ---------- Add Diagnosis ----------
 
-        # --------- Save copy into MongoDB ---------
-        mongo_db = get_mongo_db()
-        if mongo_db is not None:
-            mongo_db.medical_reports.insert_one({
-                "patient_id": int(patient_id),
-                "diagnosis_id": int(diagnosis_id),
-                "symptoms": symptoms,
-                "disease": disease,
-                "prescription": prescription,
-                "diagnosis_text": diagnosis_text,
-                "diagnosis_date": datetime.now()
-            })
-        # ------------------------------------------
+        if request.method == 'POST':
 
-        flash('Diagnosis added and bill generated.', 'success')
+            patient_id = request.form.get('patient_id')
+            symptoms = request.form.get('symptoms')
+            disease = request.form.get('disease')
+            prescription = request.form.get('prescription')
+            diagnosis_text = request.form.get('diagnosis_text')
+
+            insert_query = """
+                INSERT INTO diagnosis
+                (
+                    Patient_ID,
+                    Symptoms,
+                    Disease,
+                    Prescription,
+                    Diagnosis_Text,
+                    Diagnosis_Date
+                )
+                VALUES
+                (
+                    %s,
+                    %s,
+                    %s,
+                    %s,
+                    %s,
+                    %s
+                )
+            """
+
+            cursor.execute(
+                insert_query,
+                (
+                    patient_id,
+                    symptoms,
+                    disease,
+                    prescription,
+                    diagnosis_text,
+                    datetime.now()
+                )
+            )
+
+            # Get generated Diagnosis_ID
+            diagnosis_id = cursor.lastrowid
+
+            # Commit MySQL transaction
+            conn.commit()
+
+            # ---------- Save report in MongoDB ----------
+
+            mongo_db = get_mongo_db()
+
+            if mongo_db is not None:
+
+                mongo_db.medical_reports.insert_one(
+                    {
+                        "patient_id": int(patient_id),
+                        "diagnosis_id": int(diagnosis_id),
+                        "symptoms": symptoms,
+                        "disease": disease,
+                        "prescription": prescription,
+                        "diagnosis_text": diagnosis_text,
+                        "diagnosis_date": datetime.now()
+                    }
+                )
+
+            # --------------------------------------------
+
+            flash(
+                'Diagnosis added successfully.',
+                'success'
+            )
+
+            return redirect(
+                url_for('diagnosis')
+            )
+
+        # ---------- List Recent Diagnoses ----------
+
+        cursor.execute(
+            """
+            SELECT
+                d.Diagnosis_ID,
+                d.Patient_ID,
+                p.Name,
+                d.Symptoms,
+                d.Disease,
+                d.Prescription,
+                d.Diagnosis_Text,
+                d.Diagnosis_Date
+            FROM diagnosis d
+            JOIN patient p
+                ON d.Patient_ID = p.Patient_ID
+            ORDER BY
+                d.Diagnosis_ID DESC
+            """
+        )
+
+        diagnoses = cursor.fetchall()
+
+        return render_template(
+            'diagnosis.html',
+            patients=patients,
+            diagnoses=diagnoses
+        )
+
+    except Exception as e:
+
+        # Rollback any unfinished MySQL transaction
+        conn.rollback()
+
+        # Print complete error in Docker logs
+        import traceback
+        traceback.print_exc()
+
+        flash(
+            'Failed to add diagnosis. Please try again.',
+            'error'
+        )
+
+        return redirect(
+            url_for('diagnosis')
+        )
+
+    finally:
+
         cursor.close()
         conn.close()
-        return redirect(url_for('diagnosis'))
 
-    # List recent diagnoses from MySQL
-    cursor.execute("""
-        SELECT d.Diagnosis_ID,
-               d.Patient_ID,
-               d.Symptoms,
-               d.Disease,
-               d.Prescription,
-               d.Diagnosis_Text,
-               d.Diagnosis_Date,
-               p.Name
-        FROM DIAGNOSIS d
-        JOIN PATIENT p ON d.Patient_ID = p.Patient_ID
-        ORDER BY d.Diagnosis_ID DESC
-    """)
-    diagnoses = cursor.fetchall()
-
-    cursor.close()
-    conn.close()
-
-    return render_template('diagnosis.html', patients=patients, diagnoses=diagnoses)
-
-# ---------- Reports (Mongo + MySQL bills) ----------
+# ---------- Reports (MongoDB) ----------
 
 @app.route('/reports')
 @admin_required
 def reports():
-    # MongoDB: Medical reports only
+
     mongo_db = get_mongo_db()
+
     medical_reports = []
+
     if mongo_db is not None:
+
         medical_reports = list(
-            mongo_db.medical_reports.find().sort("diagnosis_date", -1)
+            mongo_db.medical_reports.find()
+            .sort(
+                "diagnosis_date",
+                -1
+            )
         )
 
-    # No bills here now
     return render_template(
         'reports.html',
         medical_reports=medical_reports
     )
 
-# ---------- Bills list ----------
+
+# ---------- Bills List ----------
 
 @app.route('/bills')
 @admin_required
 def bills():
+
     conn = get_mysql_connection()
     cursor = conn.cursor(dictionary=True)
 
-    query = """
-        SELECT 
-            b.BillID,
-            b.Diagnosis_ID,
-            b.Patient_ID,
-            b.Treatment,
-            b.Amount,
-            b.PaymentStatus,
-            b.PaymentMode,
-            b.PaymentDate,
-            b.CreatedAt,
-            p.Name,
-            p.Age,
-            p.Gender
-        FROM BILL b
-        JOIN PATIENT p ON b.Patient_ID = p.Patient_ID
-        ORDER BY b.BillID ASC
-    """
-    cursor.execute(query)
-    bills = cursor.fetchall()
+    try:
 
-    cursor.close()
-    conn.close()
+        query = """
+            SELECT
+                b.BillID,
+                b.Diagnosis_ID,
+                b.Patient_ID,
+                b.Treatment,
+                b.Amount,
+                b.PaymentStatus,
+                b.PaymentMode,
+                b.PaymentDate,
+                b.CreatedAt,
+                p.Name,
+                p.Age,
+                p.Gender
 
-    return render_template('bill.html', bills=bills)
+            FROM bill b
 
-# ---------- Mark bill as paid ----------
+            JOIN patient p
+                ON b.Patient_ID = p.Patient_ID
 
-@app.route('/bills/<int:bill_id>/mark_paid', methods=['POST'])
+            ORDER BY
+                b.BillID ASC
+        """
+
+        cursor.execute(query)
+
+        bills = cursor.fetchall()
+
+        return render_template(
+            'bill.html',
+            bills=bills
+        )
+
+    finally:
+
+        cursor.close()
+        conn.close()
+
+
+# ---------- Mark Bill as Paid ----------
+
+@app.route(
+    '/bills/<int:bill_id>/mark_paid',
+    methods=['POST']
+)
 @admin_required
 def mark_paid(bill_id):
-    payment_mode = request.form.get('payment_mode', 'Cash')
+
+    payment_mode = request.form.get(
+        'payment_mode',
+        'Cash'
+    )
 
     conn = get_mysql_connection()
     cursor = conn.cursor()
 
-    update_query = """
-        UPDATE BILL
-        SET PaymentStatus = %s,
-            PaymentMode = %s,
-            PaymentDate = %s
-        WHERE BillID = %s
-    """
-    cursor.execute(update_query, ('Paid', payment_mode, datetime.now(), bill_id))
-    conn.commit()
+    try:
 
-    cursor.close()
-    conn.close()
+        update_query = """
+            UPDATE bill
 
-    flash(f'Bill {bill_id} marked as Paid.', 'success')
-    return redirect(url_for('bills'))
+            SET
+                PaymentStatus = %s,
+                PaymentMode = %s,
+                PaymentDate = %s
 
-# ---------- Bill PDF route ----------
+            WHERE BillID = %s
+        """
 
-@app.route('/bills/<int:bill_id>/pdf')
+        cursor.execute(
+            update_query,
+            (
+                'Paid',
+                payment_mode,
+                datetime.now(),
+                bill_id
+            )
+        )
+
+        conn.commit()
+
+        flash(
+            f'Bill {bill_id} marked as Paid.',
+            'success'
+        )
+
+        return redirect(
+            url_for('bills')
+        )
+
+    except Exception as e:
+
+        conn.rollback()
+
+        print(
+            f"Mark bill paid error: {e}"
+        )
+
+        flash(
+            'Failed to update bill.',
+            'error'
+        )
+
+        return redirect(
+            url_for('bills')
+        )
+
+    finally:
+
+        cursor.close()
+        conn.close()
+
+
+# ---------- Bill PDF ----------
+
+@app.route(
+    '/bills/<int:bill_id>/pdf'
+)
 @admin_required
 def bill_pdf(bill_id):
+
     conn = get_mysql_connection()
     cursor = conn.cursor(dictionary=True)
 
-    query = """
-        SELECT 
-            b.BillID,
-            b.Diagnosis_ID,
-            b.Patient_ID,
-            b.Treatment,
-            b.Amount,
-            b.PaymentStatus,
-            b.PaymentMode,
-            b.PaymentDate,
-            b.CreatedAt,
-            p.Name,
-            p.Age,
-            p.Gender
-        FROM BILL b
-        JOIN PATIENT p ON b.Patient_ID = p.Patient_ID
-        WHERE b.BillID = %s
-    """
-    cursor.execute(query, (bill_id,))
-    bill = cursor.fetchone()
+    try:
 
-    cursor.close()
-    conn.close()
+        query = """
+            SELECT
+                b.BillID,
+                b.Diagnosis_ID,
+                b.Patient_ID,
+                b.Treatment,
+                b.Amount,
+                b.PaymentStatus,
+                b.PaymentMode,
+                b.PaymentDate,
+                b.CreatedAt,
+                p.Name,
+                p.Age,
+                p.Gender
+
+            FROM bill b
+
+            JOIN patient p
+                ON b.Patient_ID = p.Patient_ID
+
+            WHERE b.BillID = %s
+        """
+
+        cursor.execute(
+            query,
+            (bill_id,)
+        )
+
+        bill = cursor.fetchone()
+
+    finally:
+
+        cursor.close()
+        conn.close()
 
     if not bill:
-        flash(f'Bill {bill_id} not found.', 'error')
-        return redirect(url_for('bills'))
 
-    # Render HTML from template
-    html = render_template('bill_pdf.html', bill=bill)
+        flash(
+            f'Bill {bill_id} not found.',
+            'error'
+        )
 
-    # Generate PDF bytes
-    pdf = pdfkit.from_string(html, False, configuration=PDFKIT_CONFIG)
+        return redirect(
+            url_for('bills')
+        )
 
-    # Return as downloadable PDF
+    # Render HTML
+    html = render_template(
+        'bill_pdf.html',
+        bill=bill
+    )
+
+    # Generate PDF
+    pdf = pdfkit.from_string(
+        html,
+        False,
+        configuration=PDFKIT_CONFIG
+    )
+
+    # Return PDF
     response = make_response(pdf)
-    response.headers['Content-Type'] = 'application/pdf'
-    response.headers['Content-Disposition'] = f'attachment; filename=Bill_{bill_id}.pdf'
+
+    response.headers[
+        'Content-Type'
+    ] = 'application/pdf'
+
+    response.headers[
+        'Content-Disposition'
+    ] = (
+        f'attachment; '
+        f'filename=Bill_{bill_id}.pdf'
+    )
+
     return response
+
 
 # ---------- Main ----------
 
-if __name__ == '__main__':
-    app.run(debug=True)
+if __name__ == "__main__":
+
+    app.run(
+        host="0.0.0.0",
+        port=5000
+    )
