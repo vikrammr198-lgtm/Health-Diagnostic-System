@@ -1,46 +1,97 @@
 services:
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: health-diagnostic-nginx
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-80}:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      flask:
+        condition: service_healthy
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   flask:
     build: .
     container_name: health-diagnostic-app
-    ports:
-      - "5000:5000"
+    restart: unless-stopped
+    expose:
+      - "5000"
     environment:
+      SECRET_KEY: ${SECRET_KEY:-your_secret_key_here}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+
       MYSQL_HOST: mysql
       MYSQL_PORT: 3306
-      MYSQL_USER: root
-      MYSQL_PASSWORD: rootpassword
-      MYSQL_DATABASE: health_system
+      MYSQL_USER: ${MYSQL_USER:-health_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-healthpass123}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-health_system}
 
       MONGO_URI: mongodb://mongodb:27017/
-      MONGO_DB: health_system
-
+      MONGO_DB: ${MONGO_DB:-health_system}
     depends_on:
       mysql:
         condition: service_healthy
       mongodb:
-        condition: service_started
+        condition: service_healthy
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   mysql:
     image: mysql:9.6
     container_name: health-diagnostic-mysql
+    restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: health_system
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      MYSQL_USER: ${MYSQL_USER:-health_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-healthpass123}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-health_system}
     volumes:
       - mysql_data:/var/lib/mysql
       - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpassword"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD"]
       interval: 5s
       timeout: 5s
-      retries: 10
+      retries: 15
+      start_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   mongodb:
     image: mongo:8
     container_name: health-diagnostic-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: ${MONGO_DB:-health_system}
     volumes:
       - mongo_data:/data/db
+      - ./mongo/init/restore.sh:/docker-entrypoint-initdb.d/restore.sh:ro
+      - ./mongo/dump:/mongo-dump:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   mysql_data:

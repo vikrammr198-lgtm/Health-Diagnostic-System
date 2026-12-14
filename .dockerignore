@@ -4,5 +4,16 @@ __pycache__
 *.pyo
 .git
 .gitignore
+.ipynb_checkpoints
+*.ipynb
+.env
+.env.*
 Dockerfile
 .dockerignore
+docker-compose*.yml
+mysql
+mongo
+sql
+nginx
+*.md
+requirements.txt.txt
